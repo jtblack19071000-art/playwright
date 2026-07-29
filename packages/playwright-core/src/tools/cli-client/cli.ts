@@ -15,8 +15,15 @@
  */
 
 import { program } from './program';
+import { startupTrace } from './startupTrace';
 
-program().catch(e => {
+startupTrace('cli-client.process.start', { argv: process.argv.slice(2) });
+process.on('exit', exitCode => startupTrace('cli-client.process.exit', { exitCode }));
+
+program().then(() => {
+  startupTrace('cli-client.command.ack');
+}).catch(e => {
+  startupTrace('cli-client.command.error', { error: e.message });
   /* eslint-disable no-console */
   console.error(e.message);
   /* eslint-disable no-restricted-properties */
